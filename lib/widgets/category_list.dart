@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class CategoryList extends StatelessWidget {
   final Function(String) onCategorySelected;
   
-  const CategoryList({required this.onCategorySelected, Key? key}) : super(key: key);
+  const CategoryList({required this.onCategorySelected, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class CategoryList extends StatelessWidget {
       height: 100,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         itemCount: categories.length,
         itemBuilder: (context, index) {
           final category = categories[index];
@@ -27,7 +27,7 @@ class CategoryList extends StatelessWidget {
             onTap: () => onCategorySelected(category['title'] as String),
             child: Container(
               width: 80,
-              margin: EdgeInsets.symmetric(horizontal: 5),
+              margin: const EdgeInsets.symmetric(horizontal: 5),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -43,17 +43,17 @@ class CategoryList extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: (category['color'] as Color).withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(category['icon'] as IconData, size: 28, color: category['color'] as Color),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     category['title'] as String,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),

@@ -1,338 +1,494 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../services/firebase_service.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 
 class ProductDetailScreen extends StatefulWidget {
-  final Product product;
-  
-  const ProductDetailScreen({required this.product, Key? key}) : super(key: key);
+  final String productId;
+
+  const ProductDetailScreen({
+    super.key,
+    required this.productId,
+  });
 
   @override
-  _ProductDetailScreenState createState() => _ProductDetailScreenState();
+  State<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
-class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _quantity = 1;
-  String _selectedSize = 'M';
-  final List<String> _sizes = ['S', 'M', 'L', 'XL'];
+class _ProductDetailScreenState
+    extends State<ProductDetailScreen> {
+  int quantity = 1;
+
+  String selectedSize = 'M';
+
+  final List<String> sizes = [
+    'S',
+    'M',
+    'L',
+    'XL',
+  ];
+
+  Map<String, dynamic>? productData;
+
+  bool isLoading = true;
+
+  String? error;
 
   final Color gold = const Color(0xFFC8A96A);
-  final Color black = const Color(0xFF0F0F0F);
-  final Color white = const Color(0xFFFFFFFF);
-  final Color lightGray = const Color(0xFFEAEAEA);
-  final Color darkGray = const Color(0xFF2E2E2E);
 
-  void _addToCart() {
-    final cartProvider = Provider.of<CartProvider>(context, listen: false);
-    for (int i = 0; i < _quantity; i++) {
-      cartProvider.addToCart(widget.product);
+  @override
+  void initState() {
+    super.initState();
+    loadProduct();
+  }
+
+  Future<void> loadProduct() async {
+    try {
+      final doc =
+          await FirebaseService.getProduct(
+        widget.productId,
+      );
+
+      if (!doc.exists || doc.data() == null) {
+        setState(() {
+          error = "Product not found";
+          isLoading = false;
+        });
+
+        return;
+      }
+
+      setState(() {
+        productData =
+            doc.data() as Map<String, dynamic>;
+
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        error = e.toString();
+        isLoading = false;
+      });
     }
-    
-    ScaffoldMessenger.of(context).showSnackBar(
+  }
+
+  void addToCart() {
+    if (productData == null) return;
+
+    final product = Product(
+      id: widget.productId,
+      name: productData!['name'] ?? '',
+      price:
+          (productData!['price'] ?? 0).toDouble(),
+      imageUrl:
+          productData!['imageUrl'] ?? '',
+      category:
+          productData!['category'] ?? '',
+      description:
+          productData!['description'] ?? '',
+      rating:
+          (productData!['rating'] ?? 0)
+              .toDouble(),
+      reviews:
+          productData!['reviews'] ?? 0,
+    );
+
+    final cartProvider =
+        Provider.of<CartProvider>(
+      context,
+      listen: false,
+    );
+
+    for (int i = 0; i < quantity; i++) {
+      cartProvider.addToCart(product);
+    }
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
       SnackBar(
-        content: Text('Added ${_quantity} ${widget.product.name} to cart!'),
+        content: Text(
+          '$quantity item(s) added to cart',
+        ),
         backgroundColor: Colors.green,
-        duration: Duration(seconds: 2),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.product.name,
-          style: TextStyle(color: black, fontWeight: FontWeight.bold),
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
         ),
-        backgroundColor: white,
+      );
+    }
+
+    if (error != null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Text(error!),
+        ),
+      );
+    }
+
+    final data = productData!;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+
+      appBar: AppBar(
+        backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: black),
-          onPressed: () => Navigator.pop(context),
+
+        iconTheme:
+            const IconThemeData(
+          color: Colors.black,
+        ),
+
+        title: Text(
+          data['name'] ?? '',
+          style: const TextStyle(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
+
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+
           children: [
-            // ==========================================
-            // PRODUCT IMAGE - FULLY VISIBLE
-            // ==========================================
-            SizedBox(
+            // PRODUCT IMAGE
+            Container(
               width: double.infinity,
-              child: Column(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: 400,
-                    child: Image.network(
-                      widget.product.imageUrl,
-                      width: double.infinity,
-                      height: 400,
-                      fit: BoxFit.contain,  // Changed from cover to contain
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: double.infinity,
-                          height: 400,
-                          color: lightGray,
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
-                                SizedBox(height: 10),
-                                Text(
-                                  'Image not found',
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  // Image indicator dots
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: gold,
-                          ),
+              height: 350,
+              color: Colors.grey.shade100,
+
+              child:
+                  data['imageUrl']
+                          .toString()
+                          .startsWith(
+                            'http',
+                          )
+                      ? Image.network(
+                          data['imageUrl'],
+                          fit: BoxFit.cover,
+
+                          errorBuilder:
+                              (
+                                context,
+                                error,
+                                stackTrace,
+                              ) {
+                            return const Icon(
+                              Icons.image,
+                              size: 80,
+                            );
+                          },
+                        )
+                      : Image.asset(
+                          data['imageUrl'],
+                          fit: BoxFit.cover,
+
+                          errorBuilder:
+                              (
+                                context,
+                                error,
+                                stackTrace,
+                              ) {
+                            return const Icon(
+                              Icons.image,
+                              size: 80,
+                            );
+                          },
                         ),
-                        SizedBox(width: 5),
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: lightGray,
-                          ),
-                        ),
-                        SizedBox(width: 5),
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: lightGray,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
-            
+
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding:
+                  const EdgeInsets.all(20),
+
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+
                 children: [
-                  // Product Name
+                  // NAME
                   Text(
-                    widget.product.name,
+                    data['name'] ?? '',
+
+                    style:
+                        const TextStyle(
+                      fontSize: 24,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 10,
+                  ),
+
+                  // PRICE
+                  Text(
+                    '\$${(data['price'] ?? 0).toDouble().toStringAsFixed(2)}',
+
                     style: TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: black,
+                      color: gold,
+                      fontWeight:
+                          FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 8),
-                  
-                  // Rating
+
+                  const SizedBox(
+                    height: 10,
+                  ),
+
+                  // RATING
                   Row(
                     children: [
-                      Icon(Icons.star, color: Colors.amber, size: 18),
-                      SizedBox(width: 4),
-                      Text(
-                        widget.product.rating.toString(),
-                        style: TextStyle(fontSize: 14, color: darkGray),
+                      const Icon(
+                        Icons.star,
+                        color:
+                            Colors.amber,
                       ),
-                      SizedBox(width: 12),
+
+                      const SizedBox(
+                        width: 5,
+                      ),
+
                       Text(
-                        '${widget.product.reviews} reviews',
-                        style: TextStyle(fontSize: 13, color: darkGray),
+                        '${data['rating'] ?? 0}',
+                      ),
+
+                      const SizedBox(
+                        width: 10,
+                      ),
+
+                      Text(
+                        '(${data['reviews'] ?? 0} reviews)',
                       ),
                     ],
                   ),
-                  SizedBox(height: 12),
-                  
-                  // Price
-                  Text(
-                    '\$${widget.product.price.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: gold,
-                    ),
+
+                  const SizedBox(
+                    height: 25,
                   ),
-                  SizedBox(height: 24),
-                  
-                  // Size Selector
-                  Text(
-                    'Select Size',
+
+                  // SIZE
+                  const Text(
+                    "Select Size",
+
                     style: TextStyle(
+                      fontWeight:
+                          FontWeight.bold,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: black,
                     ),
                   ),
-                  SizedBox(height: 12),
+
+                  const SizedBox(
+                    height: 10,
+                  ),
+
                   Row(
-                    children: _sizes.map((size) {
-                      return Padding(
-                        padding: EdgeInsets.only(right: 12),
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedSize = size;
-                            });
-                          },
-                          child: Container(
-                            width: 50,
-                            height: 45,
-                            decoration: BoxDecoration(
-                              color: _selectedSize == size ? gold : white,
-                              border: Border.all(
-                                color: _selectedSize == size ? gold : lightGray,
-                                width: 1,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
+                    children:
+                        sizes.map((size) {
+                      final selected =
+                          selectedSize ==
+                              size;
+
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedSize =
+                                size;
+                          });
+                        },
+
+                        child: Container(
+                          margin:
+                              const EdgeInsets.only(
+                            right: 10,
+                          ),
+
+                          padding:
+                              const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
+
+                          decoration:
+                              BoxDecoration(
+                            color:
+                                selected
+                                    ? gold
+                                    : Colors
+                                        .white,
+
+                            border:
+                                Border.all(
+                              color:
+                                  Colors.grey,
                             ),
-                            child: Center(
-                              child: Text(
-                                size,
-                                style: TextStyle(
-                                  color: _selectedSize == size ? black : darkGray,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+
+                            borderRadius:
+                                BorderRadius.circular(
+                              10,
+                            ),
+                          ),
+
+                          child: Text(
+                            size,
+
+                            style:
+                                TextStyle(
+                              color:
+                                  selected
+                                      ? Colors
+                                          .white
+                                      : Colors
+                                          .black,
+
+                              fontWeight:
+                                  FontWeight.bold,
                             ),
                           ),
                         ),
                       );
                     }).toList(),
                   ),
-                  SizedBox(height: 24),
-                  
-                  // Quantity
-                  Text(
-                    'Quantity',
+
+                  const SizedBox(
+                    height: 25,
+                  ),
+
+                  // QUANTITY
+                  const Text(
+                    "Quantity",
+
                     style: TextStyle(
+                      fontWeight:
+                          FontWeight.bold,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: black,
                     ),
                   ),
-                  SizedBox(height: 12),
+
+                  const SizedBox(
+                    height: 10,
+                  ),
+
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (_quantity > 1) {
-                            setState(() => _quantity--);
+                      IconButton(
+                        onPressed: () {
+                          if (quantity >
+                              1) {
+                            setState(() {
+                              quantity--;
+                            });
                           }
                         },
-                        child: Container(
-                          width: 45,
-                          height: 45,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: lightGray),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Icon(Icons.remove, size: 20, color: black),
-                          ),
+
+                        icon: const Icon(
+                          Icons.remove_circle_outline,
                         ),
                       ),
-                      Container(
-                        width: 55,
-                        height: 45,
-                        child: Center(
-                          child: Text(
-                            '$_quantity',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: black,
-                            ),
-                          ),
+
+                      Text(
+                        quantity.toString(),
+
+                        style:
+                            const TextStyle(
+                          fontSize: 18,
+                          fontWeight:
+                              FontWeight.bold,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() => _quantity++);
+
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            quantity++;
+                          });
                         },
-                        child: Container(
-                          width: 45,
-                          height: 45,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: lightGray),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Icon(Icons.add, size: 20, color: black),
-                          ),
+
+                        icon: const Icon(
+                          Icons.add_circle_outline,
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 24),
-                  
-                  // Description
-                  Text(
-                    'Description',
+
+                  const SizedBox(
+                    height: 25,
+                  ),
+
+                  // DESCRIPTION
+                  const Text(
+                    "Description",
+
                     style: TextStyle(
+                      fontWeight:
+                          FontWeight.bold,
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: black,
                     ),
                   ),
-                  SizedBox(height: 8),
+
+                  const SizedBox(
+                    height: 10,
+                  ),
+
                   Text(
-                    widget.product.description,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: darkGray,
+                    data['description'] ??
+                        '',
+                    style:
+                        const TextStyle(
                       height: 1.5,
                     ),
                   ),
-                  SizedBox(height: 32),
-                  
-                  // Add to Cart Button
-                  Container(
-                    width: double.infinity,
+
+                  const SizedBox(
+                    height: 35,
+                  ),
+
+                  // BUTTON
+                  SizedBox(
+                    width:
+                        double.infinity,
                     height: 55,
-                    child: ElevatedButton(
-                      onPressed: _addToCart,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: gold,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
+
+                    child:
+                        ElevatedButton(
+                      onPressed:
+                          addToCart,
+
+                      style:
+                          ElevatedButton.styleFrom(
+                        backgroundColor:
+                            gold,
                       ),
-                      child: Text(
-                        'ADD TO CART',
+
+                      child: const Text(
+                        "ADD TO CART",
+
                         style: TextStyle(
+                          color:
+                              Colors.black,
+                          fontWeight:
+                              FontWeight.bold,
                           fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.5,
-                          color: black,
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
                 ],
               ),
             ),

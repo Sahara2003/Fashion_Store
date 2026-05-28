@@ -32,7 +32,6 @@ class CartProvider extends ChangeNotifier {
       _cartItems.add(CartItem(product: product, quantity: 1));
     }
     notifyListeners();
-    print('Cart items: ${_cartItems.length}'); // Debug
   }
 
   void removeFromCart(Product product) {

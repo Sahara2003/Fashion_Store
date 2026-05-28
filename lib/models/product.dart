@@ -7,6 +7,7 @@
   final String description;
   final double rating;
   final int reviews;
+  
 
   Product({
     required this.id,

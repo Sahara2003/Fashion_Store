@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "168026894003",
+    "project_id": "fashionstoreapp-15522",
+    "storage_bucket": "fashionstoreapp-15522.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168026894003:android:1926f995f1004b9ba14ac6",
+        "android_client_info": {
+          "package_name":"com.sahara.fashionstore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDC1HvMyktRYQw5swRN1rISVKB2XWYyijk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168026894003:android:cce61b03179f6814a14ac6",
+        "android_client_info": {
+          "package_name": "com.sahara.fashionstore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDC1HvMyktRYQw5swRN1rISVKB2XWYyijk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

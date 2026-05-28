@@ -4,7 +4,7 @@ import '../models/product.dart';
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
   
-  const ProductDetailScreen({required this.product, Key? key}) : super(key: key);
+  const ProductDetailScreen({required this.product, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,34 +24,34 @@ class ProductDetailScreen extends StatelessWidget {
               fit: BoxFit.cover,
             ),
             Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     product.name,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
-                      Icon(Icons.star, color: Colors.amber),
-                      SizedBox(width: 5),
+                      const Icon(Icons.star, color: Colors.amber),
+                      const SizedBox(width: 5),
                       Text(product.rating.toString()),
-                      SizedBox(width: 20),
+                      const SizedBox(width: 20),
                       Text('${product.reviews} reviews'),
                     ],
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
                     '\$${product.price.toStringAsFixed(2)}',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.blue),
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.blue),
                   ),
-                  SizedBox(height: 20),
-                  Text('Description', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  Text(product.description, style: TextStyle(fontSize: 16)),
-                  SizedBox(height: 30),
+                  const SizedBox(height: 20),
+                  const Text('Description', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+                  Text(product.description, style: const TextStyle(fontSize: 16)),
+                  const SizedBox(height: 30),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -61,12 +61,12 @@ class ProductDetailScreen extends StatelessWidget {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 15),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: Text('Add to Cart', style: TextStyle(fontSize: 18)),
+                      child: const Text('Add to Cart', style: TextStyle(fontSize: 18)),
                     ),
                   ),
                 ],

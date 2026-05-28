@@ -1,25 +1,54 @@
 name: flutter_application
 description: A Fashion Store Application
 publish_to: 'none'
+
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  provider: ^6.0.0
+
+  provider: ^6.1.2
+
+  firebase_core: ^2.32.0
+  firebase_auth: ^4.20.0
+  cloud_firestore: ^4.17.5
+  firebase_storage: ^11.7.7
+
+  cached_network_image: ^3.4.0
+  shared_preferences: ^2.2.3
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+
+  flutter_lints: ^4.0.0
+
+  # ✅ App icon generator
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
+
   uses-material-design: true
-  
+
   assets:
     - assets/images/
     - assets/images/products/
     - assets/images/categories/
+    - assets/images/login_bg.jpg
+    - assets/images/fashion_logo.jpg
+    - assets/images/profile_pic.jpg
+    - assets/images/app_logo.png   # ✅ ADD YOUR NEW LOGO HERE
+
+# ==============================
+# 🔥 APP ICON CONFIGURATION
+# ==============================
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_logo.png"
+  remove_alpha_ios: true
